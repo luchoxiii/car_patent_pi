@@ -1,0 +1,14 @@
+[Unit]
+Description=Vision Edge worker service
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+ExecStart=/usr/bin/python3 /opt/vision_edge/app/worker/worker.py
+Restart=always
+RestartSec=5
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

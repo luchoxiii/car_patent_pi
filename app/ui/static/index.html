@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Edge Search</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="panel">
+    <h1>Vision Edge Search</h1>
+    <p>Buscar eventos por clase de objeto, cámara y confianza.</p>
+    <label for="camera_id">Cámara</label>
+    <select id="camera_id"><option value="">Todas</option></select>
+
+    <label for="object_class">Clase de objeto</label>
+    <select id="object_class">
+      <option value="">Todas</option>
+      <option value="persona">Persona</option>
+      <option value="gato">Gato</option>
+      <option value="perro">Perro</option>
+      <option value="auto">Auto</option>
+      <option value="moto">Moto</option>
+      <option value="bicicleta">Bicicleta</option>
+    </select>
+
+    <label for="min_confidence">Confianza mínima</label>
+    <input id="min_confidence" type="number" min="0" max="1" step="0.05" value="0.5" />
+    <button id="searchBtn">Buscar</button>
+  </div>
+  <div class="panel">
+    <h2>Resumen de detecciones</h2>
+    <div id="summary"></div>
+  </div>
+  <div class="panel">
+    <h2>Resultados</h2>
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Cámara</th><th>Clase</th><th>Confianza</th><th>Frame</th></tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadSummary() {
+      const resp = await fetch('/summary');
+      const data = await resp.json();
+      const summary = document.getElementById('summary');
+      summary.innerHTML = Object.entries(data).map(([key, value]) => `<div><strong>${key}:</strong> ${value}</div>`).join('');
+    }
+
+    async function search() {
+      const cameraId = document.getElementById('camera_id').value;
+      const objectClass = document.getElementById('object_class').value;
+      const minConfidence = document.getElementById('min_confidence').value;
+      const params = new URLSearchParams();
+      if (cameraId) params.set('camera_id', cameraId);
+      if (objectClass) params.set('object_class', objectClass);
+      if (minConfidence) params.set('min_confidence', minConfidence);
+      const resp = await fetch('/events?' + params.toString());
+      const data = await resp.json();
+      const rows = data.map(item => `
+        <tr>
+          <td>${item.detected_at}</td>
+          <td>${item.camera_id}</td>
+          <td>${item.object_class}</td>
+          <td>${item.confidence.toFixed(2)}</td>
+          <td>${item.frame_path}</td>
+        </tr>
+      `).join('');
+      document.getElementById('results').innerHTML = rows || '<tr><td colspan="5">No hay eventos</td></tr>';
+    }
+
+    document.getElementById('searchBtn').addEventListener('click', search);
+    loadSummary();
+    search();
+  </script>
+</body>
+</html>

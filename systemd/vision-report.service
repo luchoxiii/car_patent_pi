@@ -1,0 +1,11 @@
+[Unit]
+Description=Vision Edge daily report service
+After=network.target
+
+[Service]
+Type=oneshot
+User=pi
+ExecStart=/usr/bin/python3 /opt/vision_edge/app/scheduler/daily_report.py
+
+[Install]
+WantedBy=multi-user.target
